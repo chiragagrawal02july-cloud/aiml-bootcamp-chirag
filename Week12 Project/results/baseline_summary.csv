@@ -1,0 +1,5 @@
+,Accuracy,Accuracy,Spam Precision,Spam Precision,Spam Recall,Spam Recall,Spam F1,Spam F1,Fit Time(sec),Fit Time(sec)
+,mean,std,mean,std,mean,std,mean,std,mean,std
+Model,,,,,,,,,,
+Majority Classifier,0.8759689922480621,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0011167993333363786,5.167567102484865e-05
+TF-IDF + Logistic Regression,0.9593023255813954,0.0009689922480620172,1.0,0.0,0.671875,0.0078125,0.8037209030220347,0.005590150271127512,0.8759165253333379,0.13091825452754885
