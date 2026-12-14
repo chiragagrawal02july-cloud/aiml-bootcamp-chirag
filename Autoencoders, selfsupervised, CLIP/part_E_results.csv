@@ -1,0 +1,10 @@
+Seed,Condition,Accuracy,Regression MSE,Weight
+42,Classification Alone,0.8822,,
+42,Regression Alone,,7.051991706248372e-07,
+42,Both tasks together,0.8825,0.00041631839275360107,1.0
+123,Classification Alone,0.8844,,
+123,Regression Alone,,4.6759770339122044e-07,
+123,Both tasks together,0.8826,0.000626157446205616,1.0
+2026,Classification Alone,0.8809,,
+2026,Regression Alone,,1.89136647968553e-06,
+2026,Both tasks together,0.8814,0.0006395344689488411,1.0
