@@ -38,7 +38,7 @@ st.caption("Powered by Ollama + Qwen 2.5 (3B)")
 
 
 # Welcome screen
-if len(st.session_state.messages) == 0:
+if len(st.session_state.messages) == 1:
 
     st.markdown("### Welcome! 👋")
 
@@ -55,9 +55,10 @@ if len(st.session_state.messages) == 0:
 # Display conversation history
 for message in st.session_state.messages:
 
-    with st.chat_message(message["role"]):
+    if message["role"] != "system":
 
-        st.markdown(message["content"])
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
 
 
 # Sidebar
@@ -65,7 +66,7 @@ with st.sidebar:
     st.title("Settings")
 
     if st.button("➕ New Chat"):
-        st.session_state.messasges = [
+        st.session_state.messages = [
             {
                 "role": "system",
                 "content": system_prompt
@@ -75,12 +76,6 @@ with st.sidebar:
 
     st.markdown("----")
     st.write("Model:", model)
-
-# Display conversation
-for message in st.session_state.messages:
-    if message["role"] in ["user", "system"]:
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
 
 # chat input
 user_input = st.chat_input("Ask me anything ...")
@@ -104,8 +99,8 @@ if user_input:
 
             response = ollama.chat(
                 model=model, messages=st.session_state.messages,
-                options={"temperature": 0.2,
-                        "num_predict": 300}
+                options={"temperature": 0.3,
+                        "num_predict": 1024}
             )
 
             answer = response["message"]["content"]
