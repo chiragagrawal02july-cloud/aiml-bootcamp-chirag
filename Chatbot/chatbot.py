@@ -1,130 +1,149 @@
-
-import streamlit as st
-import ollama
 import sqlite3
+import ollama
+import streamlit as st
 
-# Create Database
-conn = sqlite3.connect("memory.db")
-cursor = conn.cursor()
-
-# Create memory table
-cursor.execute("""
-CREATE TABLE IF NOT EXISTS user_memory (
-    id INTEGER PRIMARY KEY AUTOINCREMENT, 
-    information TEXT NOT NULL
-)
-""")
-
-conn.commit()
-conn.close()
-
-
-# page configuration
+# Page configuration (must be the first Streamlit command)
 st.set_page_config(
     page_title="My AI Chatbot",
     page_icon="🤖",
-    layout="wide"
+    layout="wide",
 )
 
-model = "qwen2.5:3b"
+MODEL = "qwen2.5:3b"
 
-system_prompt = """
+SYSTEM_PROMPT = """
 You are a helpful AI assistant.
 
 - Answer clearly and accurately.
 - Remember information the user has shared earlier in the conversation.
-- Always consider the complete coversation history.
-- Remember previous messages in the conversation.
+- Always consider the complete conversation history.
 - Never invent facts.
 - Use simple and friendly language.
 - If you don't know something, admit it.
 - Keep answers concise unless more detail is requested.
-"""
+""".strip()
 
-# Session State
-if "messages" not in st.session_state:
-    st.session_state.messages = [
-        {
+
+@st.cache_resource(show_spinner=False)
+def get_db():
+    """Create and reuse a single SQLite connection across Streamlit reruns."""
+    conn = sqlite3.connect("memory.db", check_same_thread=False)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS user_memory (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            information TEXT NOT NULL
+        )
+    """)
+    conn.commit()
+    return conn
+
+
+def save_memory(info: str):
+    """Save a user fact into SQLite memory."""
+    conn = get_db()
+    conn.execute("INSERT INTO user_memory (information) VALUES (?)", (info,))
+    conn.commit()
+
+
+def load_memories() -> list[str]:
+    """Fetch all saved user facts from SQLite memory."""
+    conn = get_db()
+    rows = conn.execute("SELECT information FROM user_memory").fetchall()
+    return [row[0] for row in rows]
+
+
+def create_initial_messages() -> list[dict]:
+    """Return a fresh conversation starting with the system prompt."""
+    return [{"role": "system", "content": SYSTEM_PROMPT}]
+
+
+def build_messages_with_memory() -> list[dict]:
+    """Attach saved database memories to the system prompt without mutating session state."""
+    messages = list(st.session_state.messages)
+    memories = load_memories()
+    if memories:
+        mem_text = "\n".join(f"- {mem}" for mem in memories)
+        messages[0] = {
             "role": "system",
-            "content": system_prompt
+            "content": f"{SYSTEM_PROMPT}\n\nSaved user memories:\n{mem_text}",
         }
-    ]
+    return messages
+
+
+def stream_reply(messages: list[dict]):
+    """Stream response chunks from Ollama so tokens appear immediately."""
+    stream = ollama.chat(
+        model=MODEL,
+        messages=messages,
+        stream=True,
+        options={"temperature": 0.2, "num_predict": 1024},
+    )
+    for chunk in stream:
+        yield chunk["message"]["content"]
+
+
+# Initialize session state
+if "messages" not in st.session_state:
+    st.session_state.messages = create_initial_messages()
 
 st.title("🤖 My AI Chatbot")
 st.caption("Powered by Ollama + Qwen 2.5 (3B)")
 
-
 # Welcome screen
+welcome_placeholder = st.empty()
 if len(st.session_state.messages) == 1:
-
-    st.markdown("### Welcome! 👋")
-
-    st.write("How can I help you today?")
-
-    st.markdown("""
-    - 💡 Explain Machine Learning
-    - 🐍 Help with Python programming
-    - 🧠 Explain Deep Learning
-    - 🤖 Answer AI-related questions
-    """)
-
+    with welcome_placeholder.container():
+        st.markdown("### Welcome! 👋")
+        st.write("How can I help you today?")
+        st.markdown("""
+        - 💡 Explain Machine Learning
+        - 🐍 Help with Python programming
+        - 🧠 Explain Deep Learning
+        - 🤖 Answer AI-related questions
+        """)
 
 # Display conversation history
 for message in st.session_state.messages:
-
     if message["role"] != "system":
-
         with st.chat_message(message["role"]):
             st.markdown(message["content"])
-
 
 # Sidebar
 with st.sidebar:
     st.title("Settings")
 
     if st.button("➕ New Chat"):
-        st.session_state.messages = [
-            {
-                "role": "system",
-                "content": system_prompt
-            }
-        ]
+        st.session_state.messages = create_initial_messages()
         st.rerun()
 
     st.markdown("----")
-    st.write("Model:", model)
+    st.write("Model:", MODEL)
 
-# chat input
+# Chat input
 user_input = st.chat_input("Ask me anything ...")
 
 if user_input:
+    welcome_placeholder.empty()
 
-    # display user messages
+    if user_input.lower().startswith("remember"):
+        save_memory(user_input)
+
     with st.chat_message("user"):
         st.markdown(user_input)
 
-    # add user message
     st.session_state.messages.append({
         "role": "user",
-        "content": user_input
+        "content": user_input,
     })
 
+    messages_to_send = build_messages_with_memory()
 
-    # Generate AI response
     with st.chat_message("assistant"):
-        with st.spinner("Thinking...."):
-
-            response = ollama.chat(
-                model=model, messages=st.session_state.messages,
-                options={"temperature": 0.3,
-                        "num_predict": 1024}
-            )
-
-            answer = response["message"]["content"]
-            st.markdown(answer)
-
-    # save assistant response
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": answer
-    })
+        try:
+            answer = st.write_stream(stream_reply(messages_to_send))
+            st.session_state.messages.append({
+                "role": "assistant",
+                "content": answer,
+            })
+        except Exception as e:
+            st.error(f"Could not get a response from Ollama ({MODEL}): {e}")
