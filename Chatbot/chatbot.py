@@ -142,7 +142,7 @@ def verify_foreign_key():
         "PRAGMA foreign_key_list(chat_messages)"
     ).fetchall()
 
-    errors = conn.execute("PRAGMA foriegn_key_check").fetchall()
+    errors = conn.execute("PRAGMA foreign_key_check").fetchall()
 
     return status, foreign_keys, errors
 
@@ -208,6 +208,17 @@ def load_memories() -> list[str]:
     conn = get_db()
     rows = conn.execute("SELECT information FROM user_memory").fetchall()
     return [row[0] for row in rows]
+
+def delete_chat(chat_id: int):
+    conn = get_db()
+    conn.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
+    conn.commit()
+
+def rename_chat(chat_id: int, new_title: str):
+    conn = get_db()
+    conn.execute("UPDATE chats SET title = ? WHERE id = ?",
+    (new_title, chat_id))
+    conn.commit()
 
 def create_chat(first_message:str) -> int:
     """Create a new chat session in SQLite and return its ID."""
@@ -344,20 +355,52 @@ with st.sidebar:
     if st.button("➕ New Chat", use_container_width=True):
         st.session_state.current_chat_id = None
 
-        st.session_state.messages = create_initial_messages()
-        st.rerun()
 
     st.markdown("----")
     st.subheader("Chat History")
 
     for chat_id, title in load_chats():
-        if st.button(title, key=f"chat_{chat_id}"):
-            st.session_state.current_chat_id = chat_id
-            st.session_state.messages = load_chat_messages(chat_id)
-            st.rerun()
 
+        col1, col2 = st.columns([0.85, 0.15])
 
-    st.markdown("----")
+        # Chat name
+        with col1:
+            if st.button(
+                title,
+                key=f"open_{chat_id}",
+                use_container_width=True
+            ):
+                st.session_state.current_chat_id = chat_id
+                st.session_state.messages = load_chat_messages(chat_id)
+                st.rerun()
+
+        # Three dots menu
+        with col2:
+            with st.popover("⋮"):
+
+                # Rename
+                new_title = st.text_input(
+                    "Chat title",
+                    value=title,
+                    key=f"rename_input_{chat_id}"
+                )
+
+                if st.button("Rename", key=f"rename_{chat_id}"):
+                    if new_title.strip():
+                        rename_chat(chat_id, new_title.strip())
+                        st.rerun()
+                    else:
+                        st.warning("Title cannot be empty!")
+
+                # Delete
+                if st.button("🗑️ Delete", key=f"delete_{chat_id}"):
+                    delete_chat(chat_id)
+
+                    if st.session_state.current_chat_id == chat_id:
+                        st.session_state.current_chat_id = None
+                        st.session_state.messages = create_initial_messages()
+
+                    st.rerun()
     st.write("Model:", MODEL)
 
 # Chat input

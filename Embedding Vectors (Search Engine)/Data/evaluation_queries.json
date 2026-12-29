@@ -1,0 +1,122 @@
+[
+    {
+        "query": "How do I remove a DataFrame from persistent memory and disk storage?",
+        "relevant_doc_ids": [
+            246
+        ]
+    },
+    {
+        "query": "How can I generate a sequence of integers between a start and stop value?",
+        "relevant_doc_ids": [
+            402
+        ]
+    },
+    {
+        "query": "How do I convert a sparse vector into a regular NumPy array?",
+        "relevant_doc_ids": [
+            471
+        ]
+    },
+    {
+        "query": "How can I check whether my installed PyArrow version meets the minimum requirement?",
+        "relevant_doc_ids": [
+            497
+        ]
+    },
+    {
+        "query": "How do I create a shallow copy of an object while preserving its parameters?",
+        "relevant_doc_ids": [
+            668
+        ]
+    },
+    {
+        "query": "How can I validate that a parameter belongs to the correct Params instance?",
+        "relevant_doc_ids": [
+            670
+        ]
+    },
+    {
+        "query": "How do I mark a software configuration option as deprecated and generate a warning?",
+        "relevant_doc_ids": [
+            916
+        ]
+    },
+    {
+        "query": "How can I convert a platform-specific interval into a standard interval representation?",
+        "relevant_doc_ids": [
+            923
+        ]
+    },
+    {
+        "query": "How do I find the total number of records in an XPORT file?",
+        "relevant_doc_ids": [
+            1064
+        ]
+    },
+    {
+        "query": "How can I delete a single item from an internal Pandas data manager?",
+        "relevant_doc_ids": [
+            1103
+        ]
+    },
+    {
+        "query": "How do I make a copy of a sparse Pandas Series?",
+        "relevant_doc_ids": [
+            1114
+        ]
+    },
+    {
+        "query": "How can I create a PeriodIndex for a specified date range?",
+        "relevant_doc_ids": [
+            1131
+        ]
+    },
+    {
+        "query": "How do I apply a date offset to every value in a DatetimeIndex?",
+        "relevant_doc_ids": [
+            1414
+        ]
+    },
+    {
+        "query": "How can I convert date-like bins into a DatetimeIndex or TimedeltaIndex?",
+        "relevant_doc_ids": [
+            1447
+        ]
+    },
+    {
+        "query": "How do I temporarily change a Pandas configuration option using a context manager?",
+        "relevant_doc_ids": [
+            1537
+        ]
+    },
+    {
+        "query": "How can I determine the correct operator name for an arithmetic method?",
+        "relevant_doc_ids": [
+            1583
+        ]
+    },
+    {
+        "query": "How do I perform arithmetic operations on a sparse array without duplicating code?",
+        "relevant_doc_ids": [
+            1606
+        ]
+    },
+    {
+        "query": "How can I generate a regular sequence of dates using a specified frequency?",
+        "relevant_doc_ids": [
+            2287
+        ]
+    },
+    {
+        "query": "How do I split a list into training and validation subsets using selected indices?",
+        "relevant_doc_ids": [
+            2404
+        ]
+    },
+    {
+        "query": "How can I switch a GAN trainer between different generation modes?",
+        "relevant_doc_ids": [
+            2480
+        ]
+    }
+]

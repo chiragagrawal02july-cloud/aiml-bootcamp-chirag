@@ -1,0 +1,4 @@
+Strategy,Top-1 Accuracy,Top-10 Accuracy,MRR@10
+Whole Documents,0.6,0.8,0.6916666666666667
+Fixed Chunks (500),0.6,0.9,0.73
+Overlap Chunks (500 + 100),0.6,0.85,0.725
