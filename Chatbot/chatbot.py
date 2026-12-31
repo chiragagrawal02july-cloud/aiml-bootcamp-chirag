@@ -305,9 +305,19 @@ if len(st.session_state.messages) == 1:
 
 # Display conversation history
 for message in st.session_state.messages:
-    if message["role"] != "system":
-        with st.chat_message(message["role"]):
-            st.markdown(message["content"])
+    if message["role"] == "system":
+        continue
+
+    if message["role"] == "user":
+        with st.chat_message("user"):
+            st.markdown(
+                f"""
+                <div style="
+                    background-color: #DCF8C6;
+                    padding: 12px 16px;
+                    border-radius: 18px 18px 4px
+                """
+            )
 
 # Sidebar
 with st.sidebar:
